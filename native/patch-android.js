@@ -12,17 +12,17 @@ fs.rmSync(path.join(res, "drawable", "ic_launcher_background.xml"), { force: tru
 for (const d of fs.readdirSync(res)) fs.rmSync(path.join(res, d, "splash.png"), { force: true });
 wr(path.join(res, "drawable", "splash.xml"), `<?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-  <item><color android:color="#25303f"/></item>
+  <item><color android:color="#1f2b2d"/></item>
   <item android:gravity="center" android:width="120dp" android:height="120dp" android:drawable="@drawable/splash_icon"/>
 </layer-list>
 `);
 let st = rd(path.join(res, "values", "styles.xml"));
 st = st.replace('<item name="android:background">@drawable/splash</item>',
-  '<item name="android:background">@drawable/splash</item>\n        <item name="windowSplashScreenBackground">#25303f</item>\n        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>');
+  '<item name="android:background">@drawable/splash</item>\n        <item name="windowSplashScreenBackground">#1f2b2d</item>\n        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>');
 st = st.replace('<item name="android:background">@null</item>',
-  '<item name="android:background">@null</item>\n        <item name="android:statusBarColor">#25303f</item>\n        <item name="android:navigationBarColor">#25303f</item>\n        <item name="android:windowBackground">@color/pillen_bg</item>');
+  '<item name="android:background">@null</item>\n        <item name="android:statusBarColor">#1f2b2d</item>\n        <item name="android:navigationBarColor">#1f2b2d</item>\n        <item name="android:windowBackground">@color/pillen_bg</item>');
 wr(path.join(res, "values", "styles.xml"), st);
-wr(path.join(res, "values", "pillen_colors.xml"), `<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="pillen_bg">#25303f</color></resources>\n`);
+wr(path.join(res, "values", "pillen_colors.xml"), `<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="pillen_bg">#1f2b2d</color></resources>\n`);
 
 // Rechte: pünktliche Wecker für die Erinnerungen
 const mf = path.join(app, "src", "main", "AndroidManifest.xml");

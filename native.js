@@ -129,5 +129,5 @@ async function nativeExport(json, name) {
 }
 
 function nativeBars(dark) {
-  try { NP.StatusBar.setBackgroundColor({ color: dark ? "#25303f" : "#f6f2ee" }); NP.StatusBar.setStyle({ style: dark ? "DARK" : "LIGHT" }); } catch (e) {}
+  try { NP.StatusBar.setBackgroundColor({ color: dark ? "#1f2b2d" : "#f6f2ee" }); NP.StatusBar.setStyle({ style: dark ? "DARK" : "LIGHT" }); } catch (e) {}
 }
