@@ -20,9 +20,33 @@ let st = rd(path.join(res, "values", "styles.xml"));
 st = st.replace('<item name="android:background">@drawable/splash</item>',
   '<item name="android:background">@drawable/splash</item>\n        <item name="windowSplashScreenBackground">#1f2b2d</item>\n        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>');
 st = st.replace('<item name="android:background">@null</item>',
-  '<item name="android:background">@null</item>\n        <item name="android:statusBarColor">#1f2b2d</item>\n        <item name="android:navigationBarColor">#1f2b2d</item>\n        <item name="android:windowBackground">@color/pillen_bg</item>');
+  '<item name="android:background">@null</item>\n        <item name="android:statusBarColor">@android:color/transparent</item>\n        <item name="android:navigationBarColor">#1f2b2d</item>\n        <item name="android:windowBackground">@color/pillen_bg</item>');
 wr(path.join(res, "values", "styles.xml"), st);
 wr(path.join(res, "values", "pillen_colors.xml"), `<?xml version="1.0" encoding="utf-8"?>\n<resources><color name="pillen_bg">#1f2b2d</color></resources>\n`);
+
+// Höhe der Statusleiste für die App (window.PillNative.top() in CSS-Pixeln), damit der Verlauf dahinter liegt
+const pkgMain = path.join(app, "src", "main", "java", "de", "lianeh", "pillen");
+fs.mkdirSync(pkgMain, { recursive: true });
+wr(path.join(pkgMain, "MainActivity.java"), `package de.lianeh.pillen;
+
+import android.os.Bundle;
+import android.webkit.JavascriptInterface;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+    @Override
+    public void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        final float dens = getResources().getDisplayMetrics().density;
+        int id = getResources().getIdentifier("status_bar_height", "dimen", "android");
+        final int px = id > 0 ? getResources().getDimensionPixelSize(id) : 0;
+        getBridge().getWebView().addJavascriptInterface(new Object() {
+            @JavascriptInterface
+            public int top() { return Math.round(px / dens); }
+        }, "PillNative");
+    }
+}
+`);
 
 // Rechte: pünktliche Wecker für die Erinnerungen
 const mf = path.join(app, "src", "main", "AndroidManifest.xml");
