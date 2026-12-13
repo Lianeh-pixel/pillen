@@ -238,7 +238,7 @@ function render() {
   else if (tab === "mittel") app.innerHTML = viewMeds();
   else app.innerHTML = viewHistory();
   clearInterval(tick); tick = null;
-  if (tab === "heute") { updateClock(); tick = setInterval(() => { updateClock(); const n = $("#nextIn"); if (n) n.textContent = inText(+n.dataset.at); }, 1000); }
+  if (tab === "heute") { tick = setInterval(() => { const n = $("#nextIn"); if (n) n.textContent = inText(+n.dataset.at); }, 1000); }
 }
 
 function header(title, sub, extra = "") {
@@ -257,30 +257,19 @@ function viewToday() {
   let h = header("Tagesplan", fmtDay(now), `<button class="ic acc" data-act="new" aria-label="Neues Medikament">${IC.plus}</button>`);
   if (!S.meds.length) return h + `<div class="empty">Noch keine Medikamente angelegt.<br>Leg dein erstes Medikament mit Dosis und Uhrzeiten an.<button class="btn" data-act="new">${IC.plus}Erstes Medikament anlegen</button></div>`;
   h += stockAlerts();
-  const slots = [...slotsOf(addDays(now, -1)), ...slotsOf(now)];
-  // überfällig: ältester offener Termin der letzten 3 Std.
-  const due = slots.filter(sl => openMeds(sl).some(m => stateOf(sl, m) === "due"));
-  if (due.length) {
-    const sl = due[0], keys = due.map(x => x.key).join(",");
-    const rows = []; due.forEach(x => openMeds(x).filter(m => stateOf(x, m) === "due").forEach(m => rows.push({ x, m })));
-    h += `<div class="ringwrap" id="ring" data-at="${sl.at.getTime()}">${ringSvg(0)}<div class="ringtxt"><div class="s">Einnahme überfällig seit</div><div class="big" id="clock">0:00:00</div><div class="w">${dayWord(sl.at)} um ${sl.time} Uhr</div></div></div>`;
-    h += `<div class="card due">${rows.map(({ x, m }) => `<div class="inl" data-act="hitem" data-slot="${x.key}" data-id="${m.id}" style="gap:12px;margin-bottom:8px;cursor:pointer"><div class="pill">${medIcon(m)}</div><div class="grow"><div class="nm">${esc(m.name)}</div><div class="ds">${esc(doseText(m))} · ${x.time}${m.stock != null ? " · noch " + fmtNum(m.stock) + " im Vorrat" : ""}</div></div></div>`).join("")}
-      <button class="btn" data-act="take" data-slot="${keys}">${IC.check}Jetzt einnehmen</button>
-      <div class="links"><button data-act="skip" data-slot="${keys}">✕ Auslassen</button></div></div>`;
-  }
-  // Tagesverlauf: jede Uhrzeit als eigene Karte an einer Zeitleiste
-  const dueSet = new Set(); due.forEach(x => openMeds(x).filter(m => stateOf(x, m) === "due").forEach(m => dueSet.add(x.key + "|" + m.id)));
+  // Überfällige Termine stehen direkt in der Zeitleiste (gestrige noch offene oben)
+  const late = slotsOf(addDays(now, -1)).filter(sl => openMeds(sl).some(m => stateOf(sl, m) === "due"));
   let today = slotsOf(now), nextAt = null;
   const nxt = today.find(sl => sl.at > now && remindMeds(sl).length); if (nxt) nextAt = nxt.at;
-  let groups = today.map(sl => ({ sl, tomorrow: false })), anyOpen = today.some(sl => sl.at > now && openMeds(sl).length);
+  let groups = [...late, ...today].map(sl => ({ sl, tomorrow: false })), anyOpen = today.some(sl => sl.at > now && openMeds(sl).length);
   if (!anyOpen) { const t = slotsOf(addDays(now, 1)).slice(0, 1); groups = groups.concat(t.map(sl => ({ sl, tomorrow: true }))); }
   if (groups.length) {
     h += `<div class="tl">` + groups.map(({ sl, tomorrow }) => {
-      const rows = sl.meds.filter(m => !dueSet.has(sl.key + "|" + m.id));
-      if (!rows.length) return "";
+      const rows = sl.meds;
       const open = tomorrow ? [] : rows.filter(m => { const st = stateOf(sl, m); return (st === "upcoming" || st === "due") && !isAuto(m, sl.time); });
       const allDone = !tomorrow && rows.every(m => { const st = stateOf(sl, m); return st !== "upcoming" && st !== "due"; });
-      const right = tomorrow ? "morgen" : allDone ? "erledigt" : nextAt && sl.at.getTime() === nextAt.getTime() ? `<span class="in" id="nextIn" data-at="${sl.at.getTime()}">${inText(sl.at)}</span>` : "";
+      const isLate = !tomorrow && rows.some(m => stateOf(sl, m) === "due" && !isAuto(m, sl.time));
+      const right = tomorrow ? "morgen" : allDone ? "erledigt" : isLate ? `<span class="late">überfällig${dkey(sl.at) !== dkey(now) ? " seit gestern" : ""}</span>` : nextAt && sl.at.getTime() === nextAt.getTime() ? `<span class="in" id="nextIn" data-at="${sl.at.getTime()}">${inText(sl.at)}</span>` : "";
       const body = rows.map(m => {
         const e = entry(sl.key, m), st = tomorrow ? "upcoming" : stateOf(sl, m);
         if (st === "upcoming" || st === "due") {
@@ -291,7 +280,7 @@ function viewToday() {
         const da = `data-slot="${sl.key}" data-id="${m.id}"`;
         return `<div class="dr" data-act="hitem" data-slot="${sl.key}" data-id="${m.id}"><span class="nms">${esc(m.name)} · ${esc(doseText(m))}</span><span class="${st === "missed" ? "st-miss" : ""}">${sub}</span>${st === "taken" ? `<button class="dot" data-act="untick" ${da} aria-label="Rückgängig">${IC.check}</button>` : st === "skipped" ? `<button class="dot skip" data-act="untick" ${da} aria-label="Rückgängig">${IC.skip}</button>` : `<button class="chk sm" data-act="tick" ${da} aria-label="Eingenommen"></button>`}</div>`;
       }).join("");
-      return `<div class="tli"><span class="tln${allDone ? " done" : ""}"></span><div class="tlh"><b class="${allDone || tomorrow ? "muted" : ""}">${sl.time}</b><span>${right}</span></div>
+      return `<div class="tli"><span class="tln${allDone ? " done" : isLate ? " late" : ""}"></span><div class="tlh"><b class="${allDone || tomorrow ? "muted" : ""}">${sl.time}</b><span>${right}</span></div>
         <div class="grp">${body}${open.length > 1 ? `<button class="gbtn" data-act="takeall" data-slot="${sl.key}">Alle eingenommen</button>` : ""}</div></div>`;
     }).join("") + `</div>`;
   }
@@ -299,25 +288,8 @@ function viewToday() {
 }
 function inText(at) { const m = Math.max(1, Math.round((at - Date.now()) / 60e3)), hh = Math.floor(m / 60); return "in " + (hh ? hh + " Std. " : "") + (m % 60) + " Min."; }
 const dayWord = d => dkey(d) === dkey(new Date()) ? "heute" : "gestern";
-function ringSvg(frac) {
-  let ticks = "";
-  for (let i = 0; i < 60; i++) { const a = (i * 6 - 90) * Math.PI / 180; ticks += `<circle cx="${(118 + 113 * Math.cos(a)).toFixed(1)}" cy="${(118 + 113 * Math.sin(a)).toFixed(1)}" r="${i % 5 ? .9 : 1.6}"/>`; }
-  const L = 628.3;
-  return `<svg viewBox="0 0 236 236"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--acc)"/><stop offset="1" stop-color="var(--warn)"/></linearGradient></defs>
-    <g transform="rotate(-90 118 118)"><circle cx="118" cy="118" r="100" fill="none" stroke="var(--track)" stroke-width="14"/>
-    <circle id="ringArc" cx="118" cy="118" r="100" fill="none" stroke="url(#rg)" stroke-width="14" stroke-linecap="round" style="stroke-dasharray:${Math.max(1, frac * L)} ${L}"/></g>
-    <g fill="var(--muted)" opacity=".5">${ticks}</g></svg>`;
-}
-function updateClock() {
-  const r = $("#ring"); if (!r) return;
-  const at = +r.dataset.at, ms = Date.now() - at;
-  if (ms > LATE) { render(); return; }
-  const s = Math.floor(ms / 1000);
-  $("#clock").textContent = Math.floor(s / 3600) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60);
-  const arc = $("#ringArc"); if (arc) arc.style.strokeDasharray = Math.max(1, ms / LATE * 628.3) + " 628.3";
-}
 // Ansicht neu zeichnen, wenn ein Termin fällig wird
-setInterval(() => { if (tab === "heute" && !$("#ring")) { const now = Date.now(); const s = [...slotsOf(new Date())].some(sl => sl.at.getTime() <= now && now - sl.at.getTime() < 61e3); if (s) render(); } }, 30e3);
+setInterval(() => { if (tab === "heute") { const now = Date.now(); const s = [...slotsOf(addDays(new Date(), -1)), ...slotsOf(new Date())].some(sl => { const d = now - sl.at.getTime(); return (d >= 0 && d < 31e3) || (d >= LATE && d < LATE + 31e3); }); if (s) render(); } }, 30e3);
 
 function viewMeds() {
   let h = header("Medikamente", S.meds.length ? S.meds.length + (S.meds.length === 1 ? " Medikament" : " Medikamente") : "", `<button class="ic acc" data-act="new" aria-label="Neues Medikament">${IC.plus}</button>`);
