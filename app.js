@@ -224,10 +224,10 @@ async function readInbox() {
 
 /* ---------- Darstellung ---------- */
 function applyTheme() {
-  const t = S.theme === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : S.theme;
-  document.documentElement.dataset.theme = t;
-  $("#themeColor").content = t === "light" ? "#f6f2ee" : "#25303f";
-  if (NATIVE) nativeBars(t !== "light");
+  // immer dunkel (Anthrazit wie Rezeptbuch), kein heller Modus mehr
+  document.documentElement.dataset.theme = "dark";
+  $("#themeColor").content = "#1f2b2d";
+  if (NATIVE) nativeBars(true);
 }
 
 function render() {
@@ -513,8 +513,6 @@ async function openSettings() {
   const sounds = NATIVE ? [["still", "Ohne Ton"], ["vib", "Nur Vibration"], ["ton", "Mit Ton"]] : [["still", "Ohne Ton"], ["ton", "Mit Ton"]];
   const pushTxt = on ? "eingeschaltet" : perm === "denied" ? "vom Gerät blockiert" : "aus";
   openSheet(`<h2>Einstellungen</h2>
-    <div class="lbl">Darstellung</div>
-    <div class="seg">${[["auto", "Automatisch"], ["dark", "Nachtblau"], ["light", "Altrosa"]].map(([k, t]) => `<button data-act="theme" data-m="${k}" class="${S.theme === k ? "on" : ""}">${t}</button>`).join("")}</div>
     <div class="lbl">Mitteilungen</div>
     <div class="card"><div class="row-set"><div><div class="t">Erinnerungen${NATIVE ? "" : " per Push"}</div><div class="x">${pushTxt}</div></div>${on ? `<button class="a" data-act="testpush">Test senden</button>` : `<button class="a" data-act="push">Einschalten</button>`}</div></div>
     <div class="seg" style="margin-top:12px">${sounds.map(([k, t]) => `<button data-act="sound" data-m="${k}" class="${S.sound === k ? "on" : ""}">${t}</button>`).join("")}</div>
@@ -560,7 +558,6 @@ document.addEventListener("click", async e => {
   else if (a === "hprev") { hist.off--; render(); }
   else if (a === "hnext") { if (hist.off < 0) hist.off++; render(); }
   else if (a === "sound") { S.sound = b.dataset.m; save(); if (NATIVE) nativeSchedule(); pbSet("sound", S.sound).catch(() => {}); openSettings(); }
-  else if (a === "theme") { S.theme = b.dataset.m; save(); applyTheme(); openSettings(); }
   else if (a === "push" && NATIVE) { if (await nativeAsk()) { nativeSchedule(); openSettings(); } }
   else if (a === "testpush" && NATIVE) nativeTest();
   else if (a === "push") { if (await enablePush()) { toast("Mitteilungen sind eingeschaltet."); openSettings(); } }
@@ -589,7 +586,6 @@ document.querySelectorAll(".nav button").forEach(b => b.addEventListener("click"
 
 /* ---------- Start ---------- */
 applyTheme();
-matchMedia("(prefers-color-scheme: light)").addEventListener("change", applyTheme);
 render();
 if (NATIVE) { fixSound(); nativeSetup(); }
 else if ("serviceWorker" in navigator) {

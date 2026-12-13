@@ -2,7 +2,7 @@
   "appId": "de.lianeh.pillen",
   "appName": "MedTimer",
   "webDir": "www",
-  "android": { "backgroundColor": "#25303f" },
+  "android": { "backgroundColor": "#1f2b2d" },
   "plugins": {
     "LocalNotifications": { "smallIcon": "ic_stat_pill", "iconColor": "#5f8fbf" }
   }

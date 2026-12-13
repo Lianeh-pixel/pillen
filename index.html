@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MedTimer</title>
-<meta name="theme-color" content="#25303f" id="themeColor">
+<meta name="theme-color" content="#1f2b2d" id="themeColor">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="MedTimer">
@@ -12,11 +12,10 @@
 <link rel="icon" href="icons/icon.svg?i=2" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/icon-maskable-512.png">
 <script>
-  // Darstellung vor dem ersten Zeichnen setzen (kein Aufblitzen)
-  try { const t = JSON.parse(localStorage.getItem("pillen") || "{}").theme || "auto";
-    document.documentElement.dataset.theme = t === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : t; } catch (e) { document.documentElement.dataset.theme = "dark"; }
+  // immer dunkel (Anthrazit wie Rezeptbuch)
+  document.documentElement.dataset.theme = "dark";
 </script>
-<link rel="stylesheet" href="style.css?v=38">
+<link rel="stylesheet" href="style.css?v=39">
 </head>
 <body>
 <main id="app"></main>
@@ -28,9 +27,9 @@
 <div class="sheet-back" id="sheetBack" hidden></div>
 <div class="sheet" id="sheet" hidden></div>
 <div class="toast" id="toast" hidden></div>
-<script src="config.js?v=38"></script>
-<script src="shared.js?v=38"></script>
-<script src="native.js?v=38"></script>
-<script src="app.js?v=38"></script>
+<script src="config.js?v=39"></script>
+<script src="shared.js?v=39"></script>
+<script src="native.js?v=39"></script>
+<script src="app.js?v=39"></script>
 </body>
 </html>
