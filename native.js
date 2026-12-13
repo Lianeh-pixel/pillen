@@ -78,7 +78,7 @@ async function nativeSchedule() {
   try {
     const now = Date.now(), list = [], doneIds = [];
     const chan = CHANNEL[S.sound] || CHANNEL.ton;
-    const add = (id, at, title, body, extra, actions, largeBody) => list.push({ id, title, body, ...(largeBody ? { largeBody } : {}), channelId: chan, smallIcon: "ic_stat_pill", iconColor: "#5f8fbf",
+    const add = (id, at, title, body, extra, actions, largeBody) => list.push({ id, title, body, ...(largeBody ? { largeBody } : {}), channelId: chan, smallIcon: "ic_stat_pill", iconColor: "#1B8C91",
       schedule: { at: new Date(at), allowWhileIdle: true }, extra, ...(actions ? { actionTypeId: "pill" } : {}) });
     for (let i = -1; i <= DAYS_AHEAD; i++) {
       for (const sl of slotsOf(addDays(new Date(), i), true)) {
@@ -117,7 +117,7 @@ async function nativeSchedule() {
 async function nativeTest() {
   if (!(await nativeAsk())) return;
   await LN.schedule({ notifications: [{ id: 42, title: "Test: MedTimer", body: "So meldet sich die App, auch wenn sie geschlossen ist.", channelId: CHANNEL[S.sound] || CHANNEL.ton,
-    smallIcon: "ic_stat_pill", iconColor: "#5f8fbf", schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true } }] });
+    smallIcon: "ic_stat_pill", iconColor: "#1B8C91", schedule: { at: new Date(Date.now() + 5000), allowWhileIdle: true } }] });
   toast("Der Test kommt in 5 Sekunden – du kannst die App dafür schließen.", 5000);
 }
 

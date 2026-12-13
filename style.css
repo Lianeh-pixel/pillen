@@ -2,7 +2,7 @@
 /* MedTimer – immer dunkel, Anthrazit wie Rezeptbuch, Schrift Inter */
 :root, [data-theme="dark"] {
   --bg: #1f2b2d; --card: #263437; --card2: #2f3f42; --line: #3b4c4f; --text: #f5f7fa; --muted: #a2b3b2;
-  --acc: #9cc4e4; --acc2: #5f8fbf; --track: #34474a; --onacc: #1a2533; --warn: #e9a6aa; --warnbg: rgba(233,166,170,.14);
+  --acc: #56b6b3; --acc2: #1B8C91; --track: #34474a; --onacc: #0f2a2b; --warn: #e27a92; --warnbg: rgba(226,122,146,.14);
   --shadow: none; --nav: rgba(31,43,45,.92);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
