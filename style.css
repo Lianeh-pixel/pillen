@@ -242,3 +242,20 @@ label.l { display: block; font-size: 12px; color: var(--muted); margin: 16px 4px
 .bigt .tw { position: relative; display: inline-block; cursor: pointer; }
 .bigt .tw .t { font-size: 46px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--text); }
 .bigt .tw input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; }
+
+/* Feder-Verlauf als sanfter Schimmer */
+html { background: var(--bg); }
+body {
+  background:
+    radial-gradient(120% 100% at 0% 0%, rgba(27, 140, 145, .55), transparent 62%) top / 100% 640px no-repeat,
+    radial-gradient(90% 90% at 100% 0%, rgba(190, 66, 95, .48), transparent 62%) top / 100% 640px no-repeat,
+    radial-gradient(80% 80% at 60% 0%, rgba(181, 129, 24, .28), transparent 60%) top / 100% 640px no-repeat,
+    var(--bg);
+}
+[data-theme="light"] body {
+  background:
+    radial-gradient(120% 100% at 0% 0%, rgba(27, 140, 145, .30), transparent 62%) top / 100% 640px no-repeat,
+    radial-gradient(90% 90% at 100% 0%, rgba(190, 66, 95, .26), transparent 62%) top / 100% 640px no-repeat,
+    radial-gradient(80% 80% at 60% 0%, rgba(181, 129, 24, .18), transparent 60%) top / 100% 640px no-repeat,
+    var(--bg);
+}

@@ -1,6 +1,6 @@
 /* Offline-Unterstützung und Push-Mitteilungen der Pillenerinnerung. */
 importScripts("config.js", "shared.js");
-const VERSION = "pb-v40";
+const VERSION = "pb-v41";
 const SHELL = ["./", "index.html", "style.css", "app.js", "native.js", "shared.js", "config.js", "manifest.webmanifest", "icons/icon-192.png?i=2", "icons/icon-512.png?i=2", "icons/icon-maskable-512.png", "icons/badge.png", "icons/icon.svg?i=2", "fonts/inter-latin.woff2"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== VERSION).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
