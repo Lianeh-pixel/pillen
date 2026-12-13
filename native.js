@@ -128,6 +128,9 @@ async function nativeExport(json, name) {
   } catch (e) { if (!/cancel/i.test(e.message || "")) toast("Speichern fehlgeschlagen: " + (e.message || e), 6000); }
 }
 
-function nativeBars(dark) {
-  try { NP.StatusBar.setBackgroundColor({ color: dark ? "#1f2b2d" : "#f6f2ee" }); NP.StatusBar.setStyle({ style: dark ? "DARK" : "LIGHT" }); } catch (e) {}
+// Verlauf bis hinter die Statusleiste: WebView liegt unter der Leiste, Abstand über --sat
+function nativeBars() {
+  let top = 28; try { if (window.PillNative) top = window.PillNative.top() || top; } catch (e) {}
+  document.documentElement.style.setProperty("--sat", top + "px");
+  try { NP.StatusBar.setOverlaysWebView({ overlay: true }); NP.StatusBar.setStyle({ style: "DARK" }); } catch (e) {}
 }
